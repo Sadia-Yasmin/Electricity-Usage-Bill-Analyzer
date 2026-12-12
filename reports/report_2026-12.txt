@@ -1,0 +1,35 @@
+SMART ELECTRICITY USAGE & BILL ANALYZER
+Monthly report for 2026-12
+Generated : 2026-12-11 16:50
+Rate      : 1.50 GHS per kWh | Fixed charge: 0 GHS
+
+==============================================
+  Monthly Bill Estimate: 2026-12
+==============================================
+Appliance                   Hours        kWh    Share
+------------------------ -------- ---------- --------
+Refrigerator                72.00     10.800    57.3%
+Air Conditioner              3.00      4.500    23.9%
+Ceiling Fan                 27.50      2.062    10.9%
+Television                   7.00      0.840     4.5%
+Laptop                       8.00      0.520     2.8%
+LED Bulb                    12.00      0.120     0.6%
+
+Total energy used : 18.842 kWh
+Energy charge     : 28.26 GHS  (1.50 GHS per kWh)
+Fixed charge      : 0 GHS
+Estimated bill    : 28.26 GHS
+
+[INFO] Projection: based on 5 logged day(s), the full month would use about 116.820 kWh (approx. 175.23 GHS).
+
+==============================================
+  Appliance Ranking: 2026-12
+==============================================
+Appliances at or above 25% of the monthly total are flagged.
+
+ 1. Refrigerator               10.800 kWh    57.3%  <-- HIGH USE
+ 2. Air Conditioner             4.500 kWh    23.9%
+ 3. Ceiling Fan                 2.062 kWh    10.9%
+ 4. Television                  0.840 kWh     4.5%
+ 5. Laptop                      0.520 kWh     2.8%
+ 6. LED Bulb                    0.120 kWh     0.6%

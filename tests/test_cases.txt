@@ -1,0 +1,177 @@
+TEST CASES - Smart Electricity Usage & Bill Analyzer
+====================================================
+
+How to use this file
+--------------------
+Run each test in the program, then write what actually happened in the
+"Actual result" line. Expected results assume the default settings
+(RATE_PER_KWH=1.50, FIXED_CHARGE=0, CURRENCY=GHS).
+
+Tests should be run on a copy of the project, so the sample data is not
+changed by mistakes.
+
+
+T01 - Add a valid appliance
+  Menu:      1 (Manage appliances) > 2 (Add)
+  Input:     Name = Desk Lamp, Wattage = 60
+  Expected:  Line "7,Desk Lamp,60" added to data/appliances.csv.
+             Log line "ADDED appliance Desk Lamp (60W, ID 7)" appended.
+  Actual:
+
+T02 - Reject an empty name
+  Menu:      1 > 2
+  Input:     Name = (press Enter)
+  Expected:  Error "Name cannot be empty." Nothing saved.
+  Actual:
+
+T03 - Reject a name containing a comma
+  Menu:      1 > 2
+  Input:     Name = Fan, large
+  Expected:  Error "Name cannot contain commas." Nothing saved.
+  Actual:
+
+T04 - Reject a duplicate name
+  Menu:      1 > 2
+  Input:     Name = refrigerator (lowercase)
+  Expected:  Error "An appliance named 'refrigerator' already exists."
+  Actual:
+
+T05 - Reject negative or non-numeric wattage
+  Menu:      1 > 2
+  Input:     Name = Heater, Wattage = -50   then   Wattage = abc
+  Expected:  Error "Wattage must be a positive whole number." for both.
+  Actual:
+
+T06 - Edit an appliance, keeping the old values
+  Menu:      1 > 3
+  Input:     ID = 2, press Enter for name and wattage
+  Expected:  Ceiling Fan row unchanged. No error.
+  Actual:
+
+T07 - Delete an appliance and its usage
+  Menu:      1 > 4
+  Input:     ID = 5 (Laptop), confirm = y
+  Expected:  Laptop removed from appliances.csv. Its rows removed from
+             usage.csv. Log line "DELETED appliance Laptop (ID 5)...".
+  Actual:
+  Note:      Restore the sample data after this test.
+
+T08 - Cancel a delete
+  Menu:      1 > 4
+  Input:     ID = 3, confirm = n
+  Expected:  "Cancelled." Television still listed.
+  Actual:
+
+T09 - Log usage for a valid day
+  Menu:      2
+  Input:     ID = 2, Date = 2026-12-04, Hours = 6
+  Expected:  Line "2026-12-04,2,6" added to usage.csv.
+  Actual:
+
+T10 - Reject hours over 24
+  Menu:      2
+  Input:     ID = 1, Date = 2026-12-04, Hours = 25
+  Expected:  Error "Hours must be a number between 0 and 24."
+  Actual:
+
+T11 - Reject a day total above 24 h
+  Menu:      2
+  Input:     ID = 1 (Refrigerator), Date = 2026-12-01 (already 24 h), Hours = 1
+  Expected:  Error saying the total would exceed 24 h. Nothing saved.
+  Actual:
+
+T12 - Reject an impossible date
+  Menu:      2
+  Input:     ID = 2, Date = 2026-02-30, Hours = 2
+  Expected:  Error "Invalid date '2026-02-30'. Use YYYY-MM-DD."
+  Actual:
+
+T13 - Reject a future date
+  Menu:      2
+  Input:     ID = 2, Date = 2030-01-01, Hours = 2
+  Expected:  Error "Usage cannot be logged for a future date."
+  Actual:
+
+T14 - Accept decimal hours
+  Menu:      2
+  Input:     ID = 4, Date = 2026-12-04, Hours = 2.5
+  Expected:  Line "2026-12-04,4,2.5" saved.
+  Actual:
+
+T15 - Monthly bill calculation (core check)
+  Menu:      4
+  Input:     Month = 2026-12
+  Expected:  Refrigerator 150 W x 24 h x 3 days = 10.800 kWh.
+             The total for December 2026 is shown with the bill at
+             1.50 per kWh (the value is calculated from the sample data).
+  Actual:
+
+T16 - Bill formula with a single appliance
+  Setup:     Add a 100 W fan, log 8 h on a day, and check the calculation.
+  Expected:  0.8 kWh for that day. 100 W x 8 h x 30 days = 24 kWh over
+             a month, and 24 x 1.50 = 36.00 GHS.
+  Actual:
+
+T17 - Monthly projection
+  Menu:      4
+  Input:     Month = 2026-12 (3 days logged, 31 days in the month)
+  Expected:  A projection line is shown: total / 3 x 31.
+  Actual:
+
+T18 - Today's consumption with no usage
+  Menu:      3
+  Input:     (none)
+  Expected:  "No usage logged for today yet." (if nothing is logged today)
+  Actual:
+
+T19 - Ranking flags high users
+  Menu:      5
+  Input:     Month = 2026-12
+  Expected:  Refrigerator is first and flagged "HIGH USE" (share above 25%).
+  Actual:
+
+T20 - Compare two months
+  Menu:      6
+  Input:     Month 1 = 2026-12, Month 2 = 2027-01
+  Expected:  Warning that 2027-01 has no data. Change shown as a percentage.
+  Actual:
+
+T21 - Export a report
+  Menu:      8
+  Input:     Month = 2026-12
+  Expected:  reports/report_2026-12.txt created with the bill and ranking.
+  Actual:
+
+T22 - Export a month with no data
+  Menu:      8
+  Input:     Month = 2027-05
+  Expected:  "No usage recorded for 2027-05. Nothing to export." No file made.
+  Actual:
+
+T23 - Missing settings file
+  Setup:     Rename config/settings.conf, then start the program.
+  Expected:  Warning "settings.conf not found. Using default settings."
+             The program still runs with 1.50 per kWh.
+  Actual:
+
+T24 - Invalid value in settings file
+  Setup:     Set RATE_PER_KWH=abc in settings.conf and start the program.
+  Expected:  Warning about the invalid rate. Default 1.50 is used.
+  Actual:
+
+T25 - Change the rate from the Settings menu
+  Menu:      7 > 1
+  Input:     New rate = 2.00
+  Expected:  settings.conf updated to RATE_PER_KWH=2.00. Bills use 2.00.
+  Actual:
+
+T26 - Invalid main menu option
+  Menu:      Main menu
+  Input:     12
+  Expected:  "Invalid option '12'. Choose a number from 1 to 9."
+  Actual:
+
+T27 - Ctrl+C during the program
+  Input:     Press Ctrl+C at the main menu.
+  Expected:  "Interrupted. Exiting." and the program stops cleanly.
+  Actual:
